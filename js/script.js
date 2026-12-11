@@ -4,12 +4,6 @@
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
-/* Aktifkan animasi setelah halaman siap */
-window.addEventListener('load', () => {
-  document.body.classList.remove('loading');
-  document.body.classList.add('loaded');
-});
-
 /* ── Canvas background ── */
 const canvas = document.getElementById('bg-canvas');
 const ctx    = canvas.getContext('2d');
@@ -96,82 +90,6 @@ function render() {
 render();
 window.addEventListener('resize', render);
 
-/* ══════════════════════════
-   BUTTON ANIMATIONS
-══════════════════════════ */
-
-/* — Ripple: buat elemen lingkaran dari titik sentuh/klik — */
-function createRipple(clientX, clientY, btn) {
-  /* Hapus ripple lama */
-  btn.querySelectorAll('.ripple-effect').forEach(r => r.remove());
-
-  const rect   = btn.getBoundingClientRect();
-  const ripple = document.createElement('span');
-  ripple.className = 'ripple-effect';
-
-  Object.assign(ripple.style, {
-    position     : 'absolute',
-    left         : (clientX - rect.left) + 'px',
-    top          : (clientY - rect.top)  + 'px',
-    width        : '0',
-    height       : '0',
-    borderRadius : '50%',
-    background   : 'rgba(79,142,247,0.32)',
-    transform    : 'translate(-50%,-50%)',
-    pointerEvents: 'none',
-    zIndex       : '0',
-  });
-
-  btn.appendChild(ripple);
-  ripple.addEventListener('animationend', () => ripple.remove());
-}
-
-/* — Magnetic hover — desktop saja — */
-function addMagnetic(btn) {
-  btn.addEventListener('mousemove', (e) => {
-    const rect = btn.getBoundingClientRect();
-    const dx   = (e.clientX - rect.left - rect.width  / 2) * 0.12;
-    const dy   = (e.clientY - rect.top  - rect.height / 2) * 0.12;
-    btn.style.transform = `translate(${dx}px, ${dy - 3}px) scale(1.012)`;
-  });
-  btn.addEventListener('mouseleave', () => {
-    btn.style.transform = '';
-  });
-}
-
-/* — Pasang semua event ke tiap tombol — */
-document.querySelectorAll('.main-links a, .contact-button').forEach(btn => {
-
-  /* MOUSE — desktop */
-  btn.addEventListener('mousedown', (e) => {
-    createRipple(e.clientX, e.clientY, btn);
-  });
-  addMagnetic(btn);
-
-  /* TOUCH — mobile & tablet
-     Tidak pakai isTouchDevice() — langsung pasang di semua device.
-     Di desktop touchstart tidak terpanggil kalau pakai mouse biasa. */
-  btn.addEventListener('touchstart', (e) => {
-    e.stopPropagation();
-    const t = e.touches[0];
-    createRipple(t.clientX, t.clientY, btn);
-
-    /* Tambah class tapped — efek visual segera muncul */
-    btn.classList.add('btn-tapped');
-
-    /* Bersihkan setelah animasi selesai */
-    const cleanup = () => {
-      setTimeout(() => btn.classList.remove('btn-tapped'), 350);
-      btn.removeEventListener('touchend',    cleanup);
-      btn.removeEventListener('touchcancel', cleanup);
-    };
-    btn.addEventListener('touchend',    cleanup, { once: true });
-    btn.addEventListener('touchcancel', cleanup, { once: true });
-
-  }, { passive: true });
-
-});
-
 /* ── PWA ── */
 let deferredInstallPrompt;
 const installButton = document.getElementById('installButton');
@@ -182,7 +100,6 @@ window.addEventListener('beforeinstallprompt', (e) => {
   installButton.hidden = false;
 });
 installButton.addEventListener('click', async (e) => {
-  createRipple(e.clientX, e.clientY, installButton);
   if (!deferredInstallPrompt) return;
   deferredInstallPrompt.prompt();
   await deferredInstallPrompt.userChoice;
