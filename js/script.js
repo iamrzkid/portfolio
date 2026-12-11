@@ -15,20 +15,137 @@ function resize() {
 resize();
 window.addEventListener('resize', resize);
 
-function render() {
-  const W = canvas.width, H = canvas.height;
+/* Dot grid config */
+const DOT_SPACING = 36;
+const DOT_RADIUS  = 1.1;
+const DOT_COLOR   = 'rgba(79, 142, 247, 0.18)';
 
-  /* Gradasi atas-bawah: hitam → abu-abu */
-  const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0,   '#000000');
-  grad.addColorStop(0.5, '#1a1a1a');
-  grad.addColorStop(1,   '#2e2e2e');
-  ctx.fillStyle = grad;
+/* Aurora orbs — posisi & ukuran acak tapi konsisten */
+const orbs = [
+  { cx: 0.18, cy: 0.12, r: 0.42, a: 0.13, color: [37, 99, 235] },
+  { cx: 0.80, cy: 0.08, r: 0.38, a: 0.10, color: [99, 102, 241] },
+  { cx: 0.50, cy: 0.55, r: 0.55, a: 0.08, color: [29, 78, 216] },
+  { cx: 0.10, cy: 0.80, r: 0.32, a: 0.07, color: [79, 142, 247] },
+  { cx: 0.88, cy: 0.72, r: 0.36, a: 0.09, color: [67, 56, 202] },
+];
+
+/* Scanline opacity — subtle */
+const SCAN_ALPHA = 0.025;
+
+function render() {
+  const W = canvas.width;
+  const H = canvas.height;
+
+  /* 1. Base: very dark navy-black */
+  const base = ctx.createLinearGradient(0, 0, 0, H);
+  base.addColorStop(0,    '#020510');
+  base.addColorStop(0.4,  '#03071a');
+  base.addColorStop(0.75, '#020c1b');
+  base.addColorStop(1,    '#010308');
+  ctx.fillStyle = base;
   ctx.fillRect(0, 0, W, H);
 
-  requestAnimationFrame(render);
+  /* 2. Aurora glow orbs */
+  for (const o of orbs) {
+    const x = o.cx * W;
+    const y = o.cy * H;
+    const r = o.r  * Math.max(W, H);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    const [R, G, B] = o.color;
+    g.addColorStop(0,   `rgba(${R},${G},${B},${o.a})`);
+    g.addColorStop(0.5, `rgba(${R},${G},${B},${o.a * 0.4})`);
+    g.addColorStop(1,   `rgba(${R},${G},${B},0)`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  /* 3. Dot grid */
+  ctx.fillStyle = DOT_COLOR;
+  const cols = Math.ceil(W / DOT_SPACING) + 1;
+  const rows = Math.ceil(H / DOT_SPACING) + 1;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const x = c * DOT_SPACING;
+      const y = r * DOT_SPACING;
+      ctx.beginPath();
+      ctx.arc(x, y, DOT_RADIUS, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  /* 4. Vignette — darken edges */
+  const vig = ctx.createRadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, H);
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(1, 'rgba(0,0,8,0.72)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, W, H);
+
+  /* 5. Subtle horizontal scanlines */
+  for (let y = 0; y < H; y += 4) {
+    ctx.fillStyle = `rgba(0,0,0,${SCAN_ALPHA})`;
+    ctx.fillRect(0, y, W, 1);
+  }
 }
+
 render();
+window.addEventListener('resize', render);
+
+/* ══════════════════════════
+   BUTTON ANIMATIONS
+══════════════════════════ */
+
+/* — Ripple effect saat klik — */
+function createRipple(e) {
+  const btn  = e.currentTarget;
+  const rect = btn.getBoundingClientRect();
+
+  /* Hapus ripple lama */
+  btn.querySelectorAll('.ripple-effect').forEach(r => r.remove());
+
+  const ripple = document.createElement('span');
+  ripple.className = 'ripple-effect';
+
+  const x = (e.clientX || rect.left + rect.width  / 2) - rect.left;
+  const y = (e.clientY || rect.top  + rect.height / 2) - rect.top;
+
+  Object.assign(ripple.style, {
+    position : 'absolute',
+    left     : x + 'px',
+    top      : y + 'px',
+    width    : '0',
+    height   : '0',
+    borderRadius : '50%',
+    background   : 'rgba(79,142,247,0.28)',
+    transform    : 'translate(-50%,-50%)',
+    pointerEvents: 'none',
+    zIndex   : '0',
+  });
+
+  btn.appendChild(ripple);
+  ripple.addEventListener('animationend', () => ripple.remove());
+}
+
+/* — Magnetic hover — tombol sedikit mengikuti kursor — */
+function addMagnetic(btn) {
+  btn.addEventListener('mousemove', (e) => {
+    const rect   = btn.getBoundingClientRect();
+    const cx     = rect.left + rect.width  / 2;
+    const cy     = rect.top  + rect.height / 2;
+    const dx     = (e.clientX - cx) * 0.12;
+    const dy     = (e.clientY - cy) * 0.12;
+    btn.style.transform = `translate(${dx}px, ${dy - 3}px) scale(1.012)`;
+  });
+
+  btn.addEventListener('mouseleave', () => {
+    btn.style.transform = '';
+  });
+}
+
+/* Pasang ke semua tombol link */
+document.querySelectorAll('.main-links a, .contact-button').forEach(btn => {
+  btn.addEventListener('click', createRipple);
+  addMagnetic(btn);
+});
 
 /* ── PWA ── */
 let deferredInstallPrompt;
@@ -39,7 +156,8 @@ window.addEventListener('beforeinstallprompt', (e) => {
   deferredInstallPrompt = e;
   installButton.hidden = false;
 });
-installButton.addEventListener('click', async () => {
+installButton.addEventListener('click', async (e) => {
+  createRipple(e);
   if (!deferredInstallPrompt) return;
   deferredInstallPrompt.prompt();
   await deferredInstallPrompt.userChoice;

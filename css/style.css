@@ -3,14 +3,16 @@
 ══════════════════════════ */
 
 :root {
-  --bg: #0a0a0a;
-  --white: #e8ecf4;
-  --muted: #5a6480;
-  --blue: #3b82f6;
-  --blue-dim: rgba(59, 130, 246, 0.1);
-  --blue-border: rgba(59, 130, 246, 0.25);
-  --border: rgba(255, 255, 255, 0.06);
-  --surface: rgba(255, 255, 255, 0.03);
+  --bg: #020510;
+  --white: #e4eaf6;
+  --muted: #4a5880;
+  --blue: #4f8ef7;
+  --blue-bright: #60a5ff;
+  --blue-dim: rgba(79, 142, 247, 0.1);
+  --blue-border: rgba(79, 142, 247, 0.28);
+  --border: rgba(79, 142, 247, 0.08);
+  --surface: rgba(79, 142, 247, 0.04);
+  --glow: rgba(37, 99, 235, 0.18);
 }
 
 * {
@@ -23,10 +25,11 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: linear-gradient(to bottom, #000000, #1a1a1a, #2e2e2e);
+  background: #020510;
   color: var(--white);
-  font-family: "Outfit", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 a {
@@ -110,20 +113,21 @@ a {
 /* Label */
 .eyebrow,
 .section-label {
-  font:
-    600 10px "Outfit",
-    sans-serif;
-  letter-spacing: 3px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
   color: var(--blue);
+  text-transform: uppercase;
 }
 
 /* Nama gaya Instagram */
 .hero-name {
   margin: 8px 0 0;
-  font-family: -apple-system, "Segoe UI", "Noto Sans", sans-serif;
-  font-size: clamp(24px, 5vw, 40px);
-  font-weight: 800;
-  letter-spacing: -0.5px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: clamp(22px, 5vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.3px;
   color: #ffffff;
   display: inline-flex;
   align-items: center;
@@ -156,9 +160,11 @@ a {
 .intro {
   margin: 0;
   color: var(--muted);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 2.5px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
 }
 
 /* ══════════════════════════
@@ -173,8 +179,41 @@ a {
   gap: 11px;
 }
 
+/* Entrance animation — tiap tombol muncul berurutan */
+@keyframes btn-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.main-links a:nth-child(1) { animation: btn-enter 0.5s cubic-bezier(0.22,1,0.36,1) 0.05s both; }
+.main-links a:nth-child(2) { animation: btn-enter 0.5s cubic-bezier(0.22,1,0.36,1) 0.12s both; }
+.main-links a:nth-child(3) { animation: btn-enter 0.5s cubic-bezier(0.22,1,0.36,1) 0.19s both; }
+.main-links a:nth-child(4) { animation: btn-enter 0.5s cubic-bezier(0.22,1,0.36,1) 0.26s both; }
+.main-links a:nth-child(5) { animation: btn-enter 0.5s cubic-bezier(0.22,1,0.36,1) 0.33s both; }
+.main-links a:nth-child(6) { animation: btn-enter 0.5s cubic-bezier(0.22,1,0.36,1) 0.40s both; }
+
+/* Shimmer sweep — cahaya bergerak dari kiri ke kanan */
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+/* Glow pulse pada border */
+@keyframes border-pulse {
+  0%, 100% { box-shadow: 0 0 0px rgba(79,142,247,0); }
+  50%       { box-shadow: 0 0 14px rgba(79,142,247,0.35), 0 0 32px rgba(79,142,247,0.12); }
+}
+
 .main-links a,
 .contact-button {
+  position: relative;
+  overflow: hidden;
   min-height: 52px;
   display: flex;
   align-items: center;
@@ -184,23 +223,92 @@ a {
   border-radius: 8px;
   color: var(--white);
   background: var(--surface);
-  font-size: 11px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 1.2px;
+  letter-spacing: 0.2px;
   backdrop-filter: blur(8px);
   transition:
-    border-color 0.2s,
-    background 0.2s,
-    color 0.2s,
-    transform 0.2s;
+    border-color 0.25s ease,
+    background 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s cubic-bezier(0.34,1.56,0.64,1),
+    box-shadow 0.25s ease;
+  cursor: pointer;
 }
 
+/* Shimmer pseudo-element */
+.main-links a::before,
+.contact-button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(255,255,255,0.07) 50%,
+    transparent 65%
+  );
+  background-size: 200% 100%;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* Ripple layer */
+.main-links a::after,
+.contact-button::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(79, 142, 247, 0.25);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* Aktifkan shimmer & glow saat hover */
 .main-links a:hover,
 .contact-button:hover {
-  transform: translateY(-2px);
-  border-color: var(--blue-border);
-  background: var(--blue-dim);
+  transform: translateY(-3px) scale(1.012);
+  border-color: rgba(79, 142, 247, 0.55);
+  background: rgba(79, 142, 247, 0.09);
   color: #fff;
+  box-shadow:
+    0 0 18px rgba(79,142,247,0.28),
+    0 4px 20px rgba(0,0,0,0.4),
+    inset 0 1px 0 rgba(255,255,255,0.06);
+  animation: border-pulse 2s ease-in-out infinite;
+}
+
+.main-links a:hover::before,
+.contact-button:hover::before {
+  opacity: 1;
+  animation: shimmer 1.4s linear infinite;
+}
+
+/* Press feedback */
+.main-links a:active,
+.contact-button:active {
+  transform: translateY(0px) scale(0.98);
+  box-shadow: 0 0 8px rgba(79,142,247,0.2);
+  transition-duration: 0.08s;
+}
+
+/* Ripple animasi (dikontrol JS) */
+@keyframes ripple-out {
+  to {
+    width: 400px;
+    height: 400px;
+    opacity: 0;
+  }
+}
+
+.ripple-effect {
+  animation: ripple-out 0.6s cubic-bezier(0.22,1,0.36,1) forwards;
 }
 
 /* ══════════════════════════
@@ -217,9 +325,10 @@ a {
 .info-section h2,
 .contact-section h2 {
   margin: 6px 0 10px;
-  font:
-    700 clamp(22px, 4vw, 30px) "Syne",
-    sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: clamp(20px, 4vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.3px;
   color: #ffffff;
 }
 
@@ -227,8 +336,11 @@ a {
 .project p,
 .contact-section > p:not(.section-label) {
   color: var(--muted);
-  font-size: 13px;
-  line-height: 1.8;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0;
 }
 
 /* Skills */
@@ -244,8 +356,10 @@ a {
   border: 1px solid var(--border);
   border-radius: 4px;
   color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 0.5px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
   background: var(--surface);
   transition:
     border-color 0.2s,
@@ -265,8 +379,10 @@ a {
 
 .project h3 {
   margin: 0 0 4px;
-  font-size: 14px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 15px;
   font-weight: 600;
+  letter-spacing: -0.1px;
   color: var(--white);
 }
 
@@ -276,7 +392,9 @@ a {
 
 .project a {
   color: var(--blue);
-  font-size: 12px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
   transition: color 0.2s;
 }
 
@@ -300,6 +418,11 @@ a {
 .contact-button {
   width: min(100%, 280px);
   margin: auto;
+}
+
+/* Contact button — animasi entrance sendiri */
+.contact-section .contact-button {
+  animation: btn-enter 0.5s cubic-bezier(0.22,1,0.36,1) 0.1s both;
 }
 
 /* ══════════════════════════
@@ -326,25 +449,37 @@ a {
   border: 1px solid var(--border);
   border-radius: 6px;
   color: var(--muted);
-  font-size: 11px;
-  font-weight: 700;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
   transition:
-    border-color 0.2s,
-    color 0.2s,
-    background 0.2s;
+    border-color 0.25s ease,
+    color 0.25s ease,
+    background 0.25s ease,
+    transform 0.25s cubic-bezier(0.34,1.56,0.64,1),
+    box-shadow 0.25s ease;
 }
 
 .socials a:hover {
-  border-color: var(--blue-border);
+  border-color: rgba(79,142,247,0.55);
   color: var(--white);
   background: var(--blue-dim);
+  transform: translateY(-3px) scale(1.08);
+  box-shadow: 0 0 14px rgba(79,142,247,0.3), 0 4px 12px rgba(0,0,0,0.4);
+}
+
+.socials a:active {
+  transform: scale(0.94);
+  transition-duration: 0.08s;
 }
 
 .footer p {
   margin: 0;
   color: #2a3050;
-  font-size: 9px;
-  letter-spacing: 1.5px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.8px;
 }
 
 /* Install */
@@ -358,19 +493,27 @@ a {
   border-radius: 999px;
   color: #fff;
   background: var(--blue);
-  font:
-    600 10px "Outfit",
-    sans-serif;
-  letter-spacing: 0.8px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
   cursor: pointer;
   transition:
-    transform 0.2s,
+    transform 0.25s cubic-bezier(0.34,1.56,0.64,1),
+    box-shadow 0.25s ease,
     opacity 0.2s;
+  animation: btn-enter 0.5s cubic-bezier(0.22,1,0.36,1) 0.3s both;
 }
 
 .install-button:hover {
-  transform: translateY(-2px);
-  opacity: 0.9;
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 0 20px rgba(79,142,247,0.5), 0 6px 20px rgba(0,0,0,0.4);
+  opacity: 1;
+}
+
+.install-button:active {
+  transform: scale(0.96);
+  transition-duration: 0.08s;
 }
 .install-button[hidden] {
   display: none;
@@ -407,7 +550,7 @@ a {
   }
   .main-links a {
     min-height: 48px;
-    font-size: 10px;
+    font-size: 13px;
   }
 }
 
