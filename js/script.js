@@ -4,6 +4,12 @@
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
+/* Aktifkan animasi setelah halaman siap */
+window.addEventListener('load', () => {
+  document.body.classList.remove('loading');
+  document.body.classList.add('loaded');
+});
+
 /* ── Canvas background ── */
 const canvas = document.getElementById('bg-canvas');
 const ctx    = canvas.getContext('2d');
@@ -94,7 +100,9 @@ window.addEventListener('resize', render);
    BUTTON ANIMATIONS
 ══════════════════════════ */
 
-/* — Ripple effect saat klik — */
+const isTouchDevice = () => window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+
+/* — Ripple effect saat klik / tap — */
 function createRipple(e) {
   const btn  = e.currentTarget;
   const rect = btn.getBoundingClientRect();
@@ -105,34 +113,38 @@ function createRipple(e) {
   const ripple = document.createElement('span');
   ripple.className = 'ripple-effect';
 
-  const x = (e.clientX || rect.left + rect.width  / 2) - rect.left;
-  const y = (e.clientY || rect.top  + rect.height / 2) - rect.top;
+  /* Support touch dan mouse */
+  const touch = e.touches ? e.touches[0] : e;
+  const x = (touch.clientX != null ? touch.clientX : rect.left + rect.width  / 2) - rect.left;
+  const y = (touch.clientY != null ? touch.clientY : rect.top  + rect.height / 2) - rect.top;
 
   Object.assign(ripple.style, {
-    position : 'absolute',
-    left     : x + 'px',
-    top      : y + 'px',
-    width    : '0',
-    height   : '0',
+    position     : 'absolute',
+    left         : x + 'px',
+    top          : y + 'px',
+    width        : '0',
+    height       : '0',
     borderRadius : '50%',
     background   : 'rgba(79,142,247,0.28)',
     transform    : 'translate(-50%,-50%)',
     pointerEvents: 'none',
-    zIndex   : '0',
+    zIndex       : '0',
   });
 
   btn.appendChild(ripple);
   ripple.addEventListener('animationend', () => ripple.remove());
 }
 
-/* — Magnetic hover — tombol sedikit mengikuti kursor — */
+/* — Magnetic hover — hanya desktop — */
 function addMagnetic(btn) {
+  if (isTouchDevice()) return;
+
   btn.addEventListener('mousemove', (e) => {
-    const rect   = btn.getBoundingClientRect();
-    const cx     = rect.left + rect.width  / 2;
-    const cy     = rect.top  + rect.height / 2;
-    const dx     = (e.clientX - cx) * 0.12;
-    const dy     = (e.clientY - cy) * 0.12;
+    const rect = btn.getBoundingClientRect();
+    const cx   = rect.left + rect.width  / 2;
+    const cy   = rect.top  + rect.height / 2;
+    const dx   = (e.clientX - cx) * 0.12;
+    const dy   = (e.clientY - cy) * 0.12;
     btn.style.transform = `translate(${dx}px, ${dy - 3}px) scale(1.012)`;
   });
 
@@ -141,10 +153,25 @@ function addMagnetic(btn) {
   });
 }
 
+/* — Touch tap effect untuk mobile — */
+function addTouchFeedback(btn) {
+  if (!isTouchDevice()) return;
+
+  btn.addEventListener('touchstart', (e) => {
+    createRipple(e);
+    btn.classList.add('btn-tapped');
+  }, { passive: true });
+
+  btn.addEventListener('touchend', () => {
+    setTimeout(() => btn.classList.remove('btn-tapped'), 300);
+  }, { passive: true });
+}
+
 /* Pasang ke semua tombol link */
 document.querySelectorAll('.main-links a, .contact-button').forEach(btn => {
   btn.addEventListener('click', createRipple);
   addMagnetic(btn);
+  addTouchFeedback(btn);
 });
 
 /* ── PWA ── */
