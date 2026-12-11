@@ -276,7 +276,7 @@ body.loaded .main-links a:nth-child(6) { animation: btn-enter 0.5s cubic-bezier(
   opacity: 0;
 }
 
-/* Aktifkan shimmer & glow saat hover */
+/* Aktifkan shimmer & glow saat hover — desktop only */
 .main-links a:hover,
 .contact-button:hover {
   transform: translateY(-3px) scale(1.012);
@@ -296,7 +296,7 @@ body.loaded .main-links a:nth-child(6) { animation: btn-enter 0.5s cubic-bezier(
   animation: shimmer 1.4s linear infinite;
 }
 
-/* Press feedback */
+/* Press feedback — desktop */
 .main-links a:active,
 .contact-button:active {
   transform: translateY(0px) scale(0.98);
@@ -304,28 +304,24 @@ body.loaded .main-links a:nth-child(6) { animation: btn-enter 0.5s cubic-bezier(
   transition-duration: 0.08s;
 }
 
-/* Mobile/Touch: ganti hover dengan active state */
-@media (hover: none) and (pointer: coarse) {
-  /* Aktifkan efek saat tap/touch */
-  .main-links a:active,
-  .contact-button:active {
-    transform: scale(0.97);
-    border-color: rgba(79, 142, 247, 0.55);
-    background: rgba(79, 142, 247, 0.12);
-    color: #fff;
-    box-shadow: 0 0 16px rgba(79,142,247,0.35), 0 2px 12px rgba(0,0,0,0.5);
-    transition-duration: 0.1s;
-  }
-  
-  /* Tombol aktif sementara - efek "tapped" */
-  .main-links a.btn-tapped,
-  .contact-button.btn-tapped {
-    border-color: rgba(79, 142, 247, 0.55);
-    background: rgba(79, 142, 247, 0.09);
-    color: #fff;
-    box-shadow: 0 0 14px rgba(79,142,247,0.3);
-    transition: all 0.2s ease-out;
-  }
+/* ══════════════════════════
+   MOBILE TOUCH STATE
+   Pakai class .btn-tapped dari JS
+   karena :active di Android tidak reliable
+══════════════════════════ */
+.main-links a.btn-tapped,
+.contact-button.btn-tapped {
+  border-color: rgba(79, 142, 247, 0.6) !important;
+  background: rgba(79, 142, 247, 0.14) !important;
+  color: #fff !important;
+  box-shadow: 0 0 20px rgba(79,142,247,0.4), 0 2px 16px rgba(0,0,0,0.5) !important;
+  transform: scale(0.97) !important;
+  transition: all 0.1s ease-out !important;
+}
+
+.main-links a.btn-tapped::before,
+.contact-button.btn-tapped::before {
+  opacity: 1 !important;
 }
 
 /* Ripple animasi (dikontrol JS) */

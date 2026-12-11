@@ -100,32 +100,23 @@ window.addEventListener('resize', render);
    BUTTON ANIMATIONS
 ══════════════════════════ */
 
-const isTouchDevice = () => window.matchMedia('(hover: none) and (pointer: coarse)').matches;
-
-/* — Ripple effect saat klik / tap — */
-function createRipple(e) {
-  const btn  = e.currentTarget;
-  const rect = btn.getBoundingClientRect();
-
+/* — Ripple: buat elemen lingkaran dari titik sentuh/klik — */
+function createRipple(clientX, clientY, btn) {
   /* Hapus ripple lama */
   btn.querySelectorAll('.ripple-effect').forEach(r => r.remove());
 
+  const rect   = btn.getBoundingClientRect();
   const ripple = document.createElement('span');
   ripple.className = 'ripple-effect';
 
-  /* Support touch dan mouse */
-  const touch = e.touches ? e.touches[0] : e;
-  const x = (touch.clientX != null ? touch.clientX : rect.left + rect.width  / 2) - rect.left;
-  const y = (touch.clientY != null ? touch.clientY : rect.top  + rect.height / 2) - rect.top;
-
   Object.assign(ripple.style, {
     position     : 'absolute',
-    left         : x + 'px',
-    top          : y + 'px',
+    left         : (clientX - rect.left) + 'px',
+    top          : (clientY - rect.top)  + 'px',
     width        : '0',
     height       : '0',
     borderRadius : '50%',
-    background   : 'rgba(79,142,247,0.28)',
+    background   : 'rgba(79,142,247,0.32)',
     transform    : 'translate(-50%,-50%)',
     pointerEvents: 'none',
     zIndex       : '0',
@@ -135,43 +126,50 @@ function createRipple(e) {
   ripple.addEventListener('animationend', () => ripple.remove());
 }
 
-/* — Magnetic hover — hanya desktop — */
+/* — Magnetic hover — desktop saja — */
 function addMagnetic(btn) {
-  if (isTouchDevice()) return;
-
   btn.addEventListener('mousemove', (e) => {
     const rect = btn.getBoundingClientRect();
-    const cx   = rect.left + rect.width  / 2;
-    const cy   = rect.top  + rect.height / 2;
-    const dx   = (e.clientX - cx) * 0.12;
-    const dy   = (e.clientY - cy) * 0.12;
+    const dx   = (e.clientX - rect.left - rect.width  / 2) * 0.12;
+    const dy   = (e.clientY - rect.top  - rect.height / 2) * 0.12;
     btn.style.transform = `translate(${dx}px, ${dy - 3}px) scale(1.012)`;
   });
-
   btn.addEventListener('mouseleave', () => {
     btn.style.transform = '';
   });
 }
 
-/* — Touch tap effect untuk mobile — */
-function addTouchFeedback(btn) {
-  if (!isTouchDevice()) return;
-
-  btn.addEventListener('touchstart', (e) => {
-    createRipple(e);
-    btn.classList.add('btn-tapped');
-  }, { passive: true });
-
-  btn.addEventListener('touchend', () => {
-    setTimeout(() => btn.classList.remove('btn-tapped'), 300);
-  }, { passive: true });
-}
-
-/* Pasang ke semua tombol link */
+/* — Pasang semua event ke tiap tombol — */
 document.querySelectorAll('.main-links a, .contact-button').forEach(btn => {
-  btn.addEventListener('click', createRipple);
+
+  /* MOUSE — desktop */
+  btn.addEventListener('mousedown', (e) => {
+    createRipple(e.clientX, e.clientY, btn);
+  });
   addMagnetic(btn);
-  addTouchFeedback(btn);
+
+  /* TOUCH — mobile & tablet
+     Tidak pakai isTouchDevice() — langsung pasang di semua device.
+     Di desktop touchstart tidak terpanggil kalau pakai mouse biasa. */
+  btn.addEventListener('touchstart', (e) => {
+    e.stopPropagation();
+    const t = e.touches[0];
+    createRipple(t.clientX, t.clientY, btn);
+
+    /* Tambah class tapped — efek visual segera muncul */
+    btn.classList.add('btn-tapped');
+
+    /* Bersihkan setelah animasi selesai */
+    const cleanup = () => {
+      setTimeout(() => btn.classList.remove('btn-tapped'), 350);
+      btn.removeEventListener('touchend',    cleanup);
+      btn.removeEventListener('touchcancel', cleanup);
+    };
+    btn.addEventListener('touchend',    cleanup, { once: true });
+    btn.addEventListener('touchcancel', cleanup, { once: true });
+
+  }, { passive: true });
+
 });
 
 /* ── PWA ── */
@@ -184,7 +182,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
   installButton.hidden = false;
 });
 installButton.addEventListener('click', async (e) => {
-  createRipple(e);
+  createRipple(e.clientX, e.clientY, installButton);
   if (!deferredInstallPrompt) return;
   deferredInstallPrompt.prompt();
   await deferredInstallPrompt.userChoice;
