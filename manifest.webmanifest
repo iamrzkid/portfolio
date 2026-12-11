@@ -1,32 +1,27 @@
 {
-  "id": "./",
-  "name": "Nama Kamu \u2014 Programmer Portfolio",
-  "short_name": "Portfolio",
-  "description": "Portfolio personal programmer dan web developer.",
-  "start_url": "./index.html",
-  "scope": "./",
+  "name": "@iamrzk.id — Bio Profil",
+  "short_name": "iamrzk",
+  "description": "Portfolio personal Rizky Dwianto — Programmer & Web Developer.",
+  "start_url": "/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#080808",
-  "theme_color": "#080808",
+  "background_color": "#07070a",
+  "theme_color": "#07070a",
   "icons": [
     {
       "src": "assets/icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     },
     {
       "src": "assets/icons/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     },
     {
       "src": "assets/icons/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any"
+      "purpose": "maskable any"
     }
   ]
 }

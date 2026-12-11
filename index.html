@@ -6,10 +6,10 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#080808" />
+    <meta name="theme-color" content="#080c14" />
     <meta
       name="description"
-      content="Portfolio personal programmer dan web developer."
+      content="Portfolio personal Rizky Dwianto — Programmer & Web Developer."
     />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -17,20 +17,25 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-    <title>Bio Profil</title>
+    <title>@iamrzk.id — Bio Profil</title>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Syne:wght@600;700;800&family=Noto+Sans:wght@700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
+    <canvas id="bg-canvas"></canvas>
+
     <main class="site-shell">
+      <div class="bg-code" aria-hidden="true"></div>
+
+      <!-- HERO -->
       <section
         class="hero"
         id="home"
@@ -49,18 +54,13 @@
             top: auto !important;
             left: auto !important;
             transform: none !important;
-            flex-shrink: 0 !important;
             width: 200px !important;
             height: 200px !important;
-            margin: 20px auto 24px auto !important;
-            border-radius: 50% !important;
-            border: 4px solid rgba(255, 255, 255, 0.85);
-            overflow: hidden;
-            padding: 0;
+            margin: 20px auto 24px !important;
           "
         >
           <img
-            src="assets/images/profil.jpeg"
+            src="assets/images/profil.png"
             alt="Foto Profil Rizky Dwianto"
             style="
               width: 100%;
@@ -71,20 +71,30 @@
             "
           />
         </div>
+
         <div
           class="hero-copy"
           style="width: 100%; text-align: center !important"
         >
-          <p class="eyebrow">PERSONAL PORTFOLIO</p>
-          <h1>Rizky Dwianto</h1>
+          <h1 class="hero-name">
+            rzk.id
+            <img
+              src="assets/images/verified.svg"
+              class="verified"
+              alt="Verified"
+            />
+          </h1>
+
           <div class="divider" style="margin: 16px auto !important"></div>
-          <p class="intro">PROGRAMMER & WEB DEVELOPER</p>
+
+          <p class="intro">PROGRAMMER &amp; WEB DEVELOPER</p>
         </div>
       </section>
 
+      <!-- LINKS -->
       <nav class="main-links" aria-label="Menu portfolio">
         <a href="#about">TENTANG SAYA</a>
-        <a href="#skills">KEAHLIAN & TEKNOLOGI</a>
+        <a href="#skills">KEAHLIAN &amp; TEKNOLOGI</a>
         <a href="#projects">PROJECT PORTFOLIO</a>
         <a href="#catalog">KATALOG / GALERI WEBSITE</a>
         <a
@@ -101,25 +111,32 @@
         >
       </nav>
 
+      <!-- ABOUT -->
       <section class="info-section" id="about">
         <p class="section-label">01 / ABOUT</p>
         <h2>Tentang Saya</h2>
         <p>
           Saya seorang programmer yang senang mempelajari teknologi dan
-          membangun solusi digital. Saya berfokus pada kode yang rapi, tampilan
+          membangun solusi digital. Fokus pada kode yang rapi, tampilan
           sederhana, dan pengalaman pengguna yang nyaman.
         </p>
       </section>
 
+      <!-- SKILLS -->
       <section class="info-section" id="skills">
         <p class="section-label">02 / SKILLS</p>
-        <h2>Keahlian & Teknologi</h2>
+        <h2>Keahlian &amp; Teknologi</h2>
         <div class="skill-list">
-          <span>HTML</span><span>CSS</span><span>JavaScript</span
-          ><span>PHP</span><span>MySQL</span><span>Git</span>
+          <span>HTML</span>
+          <span>CSS</span>
+          <span>JavaScript</span>
+          <span>PHP</span>
+          <span>MySQL</span>
+          <span>Git</span>
         </div>
       </section>
 
+      <!-- PROJECTS -->
       <section class="info-section" id="projects">
         <p class="section-label">03 / SELECTED WORK</p>
         <h2>Project Portfolio</h2>
@@ -151,19 +168,21 @@
         </article>
       </section>
 
+      <!-- CONTACT -->
       <section class="contact-section" id="contact">
         <p class="section-label">04 / CONTACT</p>
         <h2>Mari terhubung.</h2>
         <p>Terbuka untuk kolaborasi, proyek, dan kesempatan baru.</p>
         <a
           class="contact-button"
-          href="https://mail.google.com/mail/?view=cm&fs=1&to=hello@iamrzk.id&su=Halo%20Rizky%20%E2%80%94%20Kolaborasi%20%26%20Pertanyaan&body=Halo%20Rizky%2C%0A%0ASaya%20menghubungi%20Anda%20dari%20halaman%20portfolio%20terkait%3A%0A-%20%5BTulis%20keperluan%20atau%20pertanyaan%20Anda%20di%20sini%5D"
+          href="https://mail.google.com/mail/?view=cm&fs=1&to=hello@iamrzk.id&su=Halo%20Rizky%20%E2%80%94%20Kolaborasi&body=Halo%20Rizky%2C%0A%0ASaya%20menghubungi%20dari%20halaman%20portfolio."
           target="_blank"
           rel="noopener noreferrer"
           >KIRIM EMAIL</a
         >
       </section>
 
+      <!-- FOOTER -->
       <footer class="footer">
         <div class="socials">
           <a
